@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Queen | Happy Monthsary</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #050505;
+            --card-bg: rgba(20, 20, 20, 0.8);
+            --accent: #ff2d55;
+            --text-main: #ffffff;
+            --text-dim: #b0b0b0;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        #music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: 0.5s ease;
+        }
+
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .mesh-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 10% 10%, #1a050a 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, #0a051a 0%, transparent 40%);
+        }
+
+        section {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 5%;
+            position: relative;
+        }
+
+        .hero-text {
+            font-size: clamp(3rem, 10vw, 6rem);
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(to bottom, #fff, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .praise-container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .praise-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .praise-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            opacity: 1; 
+        }
+
+        .praise-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+            background: rgba(255, 45, 85, 0.05);
+        }
+
+        .praise-item svg {
+            width: 35px;
+            height: 35px;
+            stroke: var(--accent);
+            stroke-width: 1.5;
+            fill: none;
+        }
+
+        .praise-item h3 {
+            font-size: 1.25rem;
+            color: #fff;
+            letter-spacing: 0.02em;
+        }
+
+        .praise-item p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .span-2 { grid-column: span 2; }
+
+        @media (max-width: 900px) {
+            .praise-grid { grid-template-columns: 1fr; }
+            .span-2 { grid-column: span 1; }
+            section { padding: 40px 20px; }
+        }
+
+        .btn-main {
+            background: #fff;
+            color: #000;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .btn-main:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        .scroll-hint {
+            margin-top: 50px;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            animation: breathe 2s infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Music (Looking for your local file) -->
+    <audio id="bg-music" loop>
+        <source src="Blue.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Overlay -->
+    <div id="overlay">
+        <h2 style="margin-bottom: 30px; font-weight: 300; letter-spacing: 0.3em; color: var(--accent);">TO MY AMAZING WIFE</h2>
+        <button class="btn-main" onclick="startExperience()">Press Me To Proceed😍</button>
+    </div>
+
+    <!-- Music Control -->
+    <div id="music-control" onclick="toggleMusic()">
+        <span id="music-status">MUSIC ON</span>
+    </div>
+
+    <div class="mesh-bg"></div>
+
+    <!-- Section 1: Hero -->
+    <section>
+        <p style="letter-spacing: 0.5em; color: var(--accent); margin-bottom: 20px;">WISH YOU MY BABY</p>
+        <h1 class="hero-text">Happy<br>Monthsary</h1>
+        <div class="scroll-hint">Arree...Scroll Down Na...😁</div>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="praise-section">
+        <h2 style="font-size: 2.5rem; margin-bottom: 50px; text-align: center;">To the Woman Who is My World, My Prettylu Baby</h2>
+        
+        <div class="praise-container">
+            <div class="praise-grid">
+                
+                <div class="praise-item anim-card">
+                    <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <h3>Your Pure Heart</h3>
+                    <p>The way you care for everyone around you with such selflessness is my daily inspiration. You are the kindness the world needs.</p>
+                </div>
+
+                <div class="praise-item anim-card span-2">
+                    <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                    <h3>Your Remarkable Intelligence</h3>
+                    <p>I am constantly in awe of how your mind works. Whether you're solving a complex problem or offering the wisest advice, your brilliance is one of the things I admire most about being your husband.</p>
+                </div>
+
+                <div class="praise-item anim-card span-2">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    <h3>Unwavering Resilience</h3>
+                    <p>Watching you handle life's challenges with such grace and strength makes me so proud. You are my rock and my safe harbor during every storm.</p>
+                </div>
+
+                <div class="praise-item anim-card">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                    <h3>Radiant Inside & Out</h3>
+                    <p>Your beauty isn't just in your smile—which lights up my entire life—but in the beautiful way you see the world and everyone in it.</p>
+                </div>
+
+                <div class="praise-item anim-card">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <h3>My Greatest Teammate</h3>
+                    <p>Beyond being my wife, you are my ultimate best friend. Thank you for always believing in us, and for making life a joy to live.</p>
+                </div>
+
+                <div class="praise-item anim-card span-2">
+                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <h3>You Are Home</h3>
+                    <p>No matter where we are, home is wherever you are. Your presence is my peace, and your love is my greatest treasure.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Finale -->
+    <section>
+        <div style="text-align: center; max-width: 700px;">
+            <h2 style="font-size: 3rem; margin-bottom: 20px;">I Love You, Forever To The Infinity ∞ 🥰</h2>
+            <p style="color: var(--text-dim); margin-bottom: 40px;">Here is to another month of laughter, growth, and endless love.</p>
+            <button class="btn-main" style="background: var(--accent); color: #fff;" onclick="finalCelebrate()">Celebrate Our Love</button>
+            <p id="signature" style="margin-top: 50px; opacity: 0; font-size: 1.5rem; font-style: italic;">Always yours, Hubbylu...mwahhh😘😘😘😘😘</p>
+        </div>
+    </section>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+        const music = document.getElementById('bg-music');
+        const musicStatus = document.getElementById('music-status');
+
+        function startExperience() {
+            gsap.to("#overlay", { opacity: 0, duration: 1, onComplete: () => {
+                document.getElementById('overlay').style.display = 'none';
+                document.getElementById('music-control').style.opacity = '1';
+            }});
+            music.play().catch(e => console.log("Audio Error:", e));
+            gsap.from(".hero-text", { y: 50, opacity: 0, duration: 1.5, ease: "power4.out" });
+        }
+
+        function toggleMusic() {
+            if (music.paused) { music.play(); musicStatus.innerText = "MUSIC ON"; } 
+            else { music.pause(); musicStatus.innerText = "MUSIC OFF"; }
+        }
+
+        gsap.from(".anim-card", {
+            scrollTrigger: { trigger: "#praise-section", start: "top 85%" },
+            y: 60, opacity: 0, duration: 1, stagger: 0.15, ease: "power3.out"
+        });
+
+        function finalCelebrate() {
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#ff2d55', '#ffffff'] });
+            gsap.to("#signature", { opacity: 1, y: -20, duration: 2 });
+        }
+    </script>
+</body>
+</html>
